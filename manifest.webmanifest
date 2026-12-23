@@ -1,6 +1,6 @@
 {
-  "name": "Big Team 02 · Daily Mission",
-  "short_name": "Daily Mission",
+  "name": "BIG 2 - Daily Mission",
+  "short_name": "BIG 2 GO",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -8,8 +8,23 @@
   "background_color": "#EDE7DC",
   "theme_color": "#1E2A45",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "toki-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "toki-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "toki-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
