@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BIG 2 - Daily Mission</title>
+<meta name="theme-color" content="#1E2A45">
+<link rel="icon" type="image/png" href="../toki-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<style>
+  html,body{margin:0;height:100%;background:#EDE7DC}
+  #wait{position:fixed;inset:0;display:grid;place-items:center;font:600 15px system-ui,sans-serif;color:#4A5578;text-align:center;padding:24px}
+  #wait button{margin-top:14px;font:700 15px system-ui;padding:10px 22px;border-radius:12px;border:0;background:#F5A623;color:#1E2A45}
+</style>
+</head>
+<body>
+<!-- Daily Mission as a normal page (no frame). This file holds no team data and no app code: it asks the
+     Apps Script server for the live page (the same Index.html kept on the Drive) and for every number after sign-in. -->
+<div id="wait"><div id="msg">Loading BIG 2 - Daily Mission…</div></div>
+<script>
+(function(){
+  var EXEC='https://script.google.com/macros/s/AKfycbwk4a_gdlwAet35jYKasJhTAmuLyDTRhNFsDK7p52aflUtNXnmiyRBFeg2Ox5sj9iO9/exec';
+  var HOME=location.origin+location.pathname;
+  /* What the page needs in place of Apps Script's own bridge: google.script.run over fetch().
+     No cookies are sent, so a browser signed in to several Google accounts works like any other. */
+  function shim(EXEC,HOME){
+    window.DM_HOME=HOME;window.DM_EXEC=EXEC;
+    function rpc(fn,args){
+      return fetch(EXEC,{method:'POST',redirect:'follow',credentials:'omit',cache:'no-store',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})})
+        .then(function(r){if(!r.ok)throw new Error('The server did not answer ('+r.status+'). Try again.');return r.json()})
+        .then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||'The server did not answer. Try again.');return j.result});
+    }
+    function runner(ok,no,uo){
+      return new Proxy({},{get:function(_,p){
+        if(p==='withSuccessHandler')return function(f){return runner(f,no,uo)};
+        if(p==='withFailureHandler')return function(f){return runner(ok,f,uo)};
+        if(p==='withUserObject')return function(o){return runner(ok,no,o)};
+        if(typeof p!=='string')return undefined;
+        return function(){var a=[].slice.call(arguments);
+          rpc(p,a).then(function(r){if(ok)ok(r,uo)},function(e){if(no)no(e instanceof Error?e:new Error(String(e)),uo)})};
+      }});
+    }
+    window.DM_RPC=rpc;
+    window.google=window.google||{};window.google.script=window.google.script||{};window.google.script.run=runner();
+  }
+  var HEAD='<link rel="icon" type="image/png" href="../toki-192.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">'+
+    '<link rel="manifest" href="../manifest.webmanifest?v=2"><meta name="theme-color" content="#1E2A45">'+
+    '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">'+
+    '<meta name="apple-mobile-web-app-title" content="BIG 2 GO">';
+  function fail(t){var m=document.getElementById('msg');if(!m)return;
+    m.innerHTML='';m.appendChild(document.createTextNode(t));m.appendChild(document.createElement('br'));
+    var b=document.createElement('button');b.type='button';b.textContent='Try again';b.onclick=function(){location.reload()};m.appendChild(b)}
+  shim(EXEC,HOME);
+  window.DM_RPC('getPage',[]).then(function(p){
+    var html=String(p&&p.html||'');
+    if(html.indexOf('<head>')<0)throw new Error('The page did not arrive complete.');
+    var boot='<scr'+'ipt>('+shim.toString()+')('+JSON.stringify(EXEC)+','+JSON.stringify(HOME)+')</scr'+'ipt>';
+    html=html.replace('<head>','<head>'+HEAD+boot);
+    document.open();document.write(html);document.close();
+  }).catch(function(e){fail(String(e&&e.message||e))});
+})();
+</script>
+</body>
+</html>
